@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数匿云 · 文档隐私外发自查</title>
+  <link href="/vendor/bootstrap-5.3.3.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=ai2">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark"><i data-lucide="shield-check"></i></span><div><strong>数匿云</strong><small>文档隐私外发自查</small></div></div>
+    <nav class="mode-switch" aria-label="工作模式"><button class="active" data-mode="document">文档审查</button><button data-mode="fpe">数据脱敏</button><button data-mode="batch">批量处理</button><button data-mode="ai">AI 助手</button></nav>
+    <div class="header-meta"><span class="local-badge"><span class="status-dot" aria-hidden="true"></span> 本地处理</span><details class="more-menu" id="moreMenu"><summary aria-label="更多功能"><i data-lucide="ellipsis"></i><span>更多</span></summary><div class="more-menu-panel"><button id="lexiconBtn" type="button" aria-label="黑白名单词库"><i data-lucide="list-filter"></i> 黑白名单词库</button><button id="capabilityBtn" type="button" aria-label="识别能力"><i data-lucide="cpu"></i> 识别能力</button></div></details></div>
+  </header>
+
+  <main class="workspace" id="documentWorkspace">
+    <aside class="left-panel">
+      <div class="panel-heading"><div><span class="step-number">01</span><h1>导入待审查文档</h1></div><p>识别身份信息和上下文组合风险，生成可外发的脱敏文件及合规报告。支持 Word、PDF 和图片，单份不超过 25 MB。</p></div>
+      <label class="drop-zone" id="dropZone" for="fileInput">
+        <input id="fileInput" type="file" accept=".docx,.pdf,.png,.jpg,.jpeg" hidden>
+        <span class="upload-visual"><i data-lucide="file-search"></i></span>
+        <strong>拖拽文件到这里</strong>
+        <span>或点击选择文件</span>
+        <div class="file-types"><b>DOCX</b><b>PDF</b><b>PNG</b><b>JPG</b></div>
+      </label>
+
+      <div class="file-row d-none" id="fileRow">
+        <span class="file-icon"><i data-lucide="file-text"></i></span>
+        <div class="file-info"><strong id="fileName"></strong><small id="fileSize"></small><div class="progress" role="progressbar"><div class="progress-bar" id="progressBar"></div></div></div>
+        <button class="icon-btn" id="clearBtn" title="移除文件"><i data-lucide="x"></i></button>
+      </div>
+
+      <button class="primary-action" id="scanBtn" disabled><i data-lucide="scan-search"></i><span>开始隐私审查</span></button>
+      <section class="capabilities" id="capabilities">
+        <div class="section-title"><h2>当前可用能力</h2><span id="engineCount">检测中</span></div>
+        <div id="engineList"></div>
+      </section>
+    </aside>
+
+    <section class="results-panel">
+      <div class="empty-state" id="emptyState">
+        <div class="document-scene" aria-hidden="true">
+          <div class="paper"><span></span><span></span><span class="redacted"></span><span></span><span class="redacted short"></span></div>
+          <div class="scan-line"></div><i data-lucide="shield"></i>
+        </div>
+        <h2>等待文档审查</h2><p>敏感信息识别、组合风险评级与合规建议会汇总在这里，并提供脱敏文件下载。</p>
+      </div>
+
+      <div class="processing d-none" id="processingState">
+        <span class="spinner-border" aria-hidden="true"></span><h2>正在分析文档</h2><p id="processingText">解析文件结构与文本内容…</p>
+        <div class="stage-track"><span class="active">解析</span><span>识别</span><span>评级</span><span>脱敏</span></div>
+      </div>
+
+      <div class="results d-none" id="results">
+        <div class="results-header">
+          <div><span class="eyebrow">审查完成</span><h2 id="resultFileName"></h2><p id="resultMeta"></p></div>
+          <div class="actions"><a class="secondary-action" id="reportDownload"><i data-lucide="file-down"></i> 风险报告</a><a class="primary-small" id="maskedDownload"><i data-lucide="download"></i> 下载脱敏文件</a></div>
+        </div>
+
+        <div class="summary-band">
+          <div class="score-ring" id="scoreRing"><div><strong id="riskScore">0</strong><span>综合分</span></div></div>
+          <div class="risk-summary"><span class="risk-pill" id="riskLevel"></span><h3 id="riskTitle"></h3><p id="riskDescription"></p></div>
+          <div class="stat-grid" id="statGrid"></div>
+        </div>
+
+        <div class="warning-strip d-none" id="warningStrip"><i data-lucide="triangle-alert"></i><span id="warningText"></span></div>
+
+        <nav class="tabs" aria-label="结果视图"><button class="active" data-tab="findings">敏感信息</button><button data-tab="risks">上下文风险</button><button data-tab="report">合规建议</button></nav>
+        <div class="tab-view" id="findingsView">
+          <div class="table-toolbar"><span id="findingCount"></span><select id="entityFilter" aria-label="按类型筛选"><option value="all">全部类型</option></select></div>
+          <div class="finding-list" id="findingList"></div>
+        </div>
+        <div class="tab-view d-none" id="risksView"><div class="risk-list" id="riskList"></div></div>
+        <div class="tab-view d-none" id="reportView">
+          <div class="compliance-layout"><div><i data-lucide="list-checks"></i><h3>外发前建议</h3></div><ol><li>确认接收方与使用目的，遵循最小必要原则。</li><li>高风险组合信息应删除或脱敏，并复核打码范围。</li><li>通过受控渠道传输，保留审批及交付记录。</li><li>本工具提供辅助自查，不替代专业法律意见。</li></ol></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <main class="batch-workspace d-none" id="batchWorkspace">
+    <nav class="batch-mode-tabs" aria-label="批量任务类型"><button type="button" class="active" aria-current="true" data-batch-mode="document"><i data-lucide="files"></i><span><strong>批量文档审查</strong><small>风险识别、脱敏与报告</small></span></button><button type="button" data-batch-mode="structured"><i data-lucide="table-properties"></i><span><strong>批量数据脱敏</strong><small>选算法、对比并导出</small></span></button></nav>
+    <div class="workspace batch-layout">
+    <aside class="left-panel">
+      <div class="panel-heading"><div><span class="step-number">01</span><h1 id="batchHeading">批量导入文档</h1></div><p id="batchLimitNote">一次审查多份 Word、PDF 或图片，逐份输出风险结果。最多 20 份，单份不超过 25 MB，总量不超过 100 MB。</p></div>
+      <label class="drop-zone" id="batchDropZone" for="batchFileInput">
+        <input id="batchFileInput" type="file" accept=".docx,.pdf,.png,.jpg,.jpeg" multiple hidden>
+        <span class="upload-visual"><i data-lucide="files"></i></span>
+        <strong>拖拽多个文件到这里</strong><span>或点击选择文件，可继续追加</span>
+        <div class="file-types" id="batchFileTypes"><b>DOCX</b><b>PDF</b><b>PNG</b><b>JPG</b></div>
+      </label>
+      <label class="one-click-select batch-algorithm d-none" id="batchAlgorithmWrap">默认算法<select id="batchAlgorithm" aria-label="批量数据脱敏默认算法"><option value="ff3-1">保格式加密</option><option value="aes-128">可逆加密</option><option value="sm4">国密级脱敏</option><option value="sha-256">不可逆摘要</option><option value="mask">字符遮盖</option></select></label>
+      <section class="batch-selection d-none" id="batchSelection">
+        <div class="section-title"><h2>待处理文件</h2><span id="batchSelectionMeta"></span></div>
+        <div class="batch-selected-list" id="batchSelectedList"></div>
+      </section>
+      <button class="primary-action" id="batchStartBtn" disabled><i data-lucide="scan-search"></i><span>开始批量审查</span></button>
+    </aside>
+    <section class="results-panel">
+      <div class="empty-state" id="batchEmptyState">
+        <div class="document-scene batch-scene" aria-hidden="true"><div class="paper"><span></span><span></span><span class="redacted"></span><span class="short"></span></div><i data-lucide="files"></i></div>
+        <h2 id="batchEmptyTitle">等待批量文档审查</h2><p id="batchEmptyCopy">每份文档独立识别并评级，完成后可分别下载脱敏文件、风险报告或整批导出。</p>
+      </div>
+      <div class="results d-none" id="batchResults" aria-live="polite">
+        <div class="results-header"><div><span class="eyebrow" id="batchStage">正在处理</span><h2 id="batchResultsTitle">批量文档审查</h2><p id="batchSummary"></p></div><div class="actions"><a class="primary-small d-none" id="batchDownload" href="#"><i data-lucide="download"></i> 打包导出</a></div></div>
+        <div class="batch-progress-label"><span id="batchProgressText">准备处理…</span><strong id="batchProgressPercent">0%</strong></div>
+        <div class="progress batch-progress" role="progressbar" aria-label="批量处理进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="batchProgress"><div class="progress-bar" id="batchProgressBar"></div></div>
+        <div class="section-title batch-result-title"><h2>逐文件结果</h2><span id="batchResultCount"></span></div>
+        <div class="batch-result-list" id="batchResultList"></div>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <main class="workspace d-none" id="fpeWorkspace">
+    <aside class="left-panel fpe-config">
+      <div class="panel-heading"><div><span class="step-number">01</span><h1>导入结构化数据</h1></div><p>按字段选择保格式加密、可逆加密、国密级脱敏或遮盖，查看前后对比并导出。支持 XLSX、CSV、TXT、JSON 和 MySQL。</p></div>
+      <div class="source-tabs" role="tablist"><button class="active" data-source="file"><i data-lucide="sheet"></i> 文件</button><button data-source="mysql"><i data-lucide="database"></i> MySQL</button></div>
+
+      <div id="fpeFileSource">
+        <label class="drop-zone compact" id="fpeDropZone" for="fpeFileInput">
+          <input id="fpeFileInput" type="file" accept=".xlsx,.csv,.txt,.json" hidden>
+          <span class="upload-visual"><i data-lucide="table-properties"></i></span>
+          <strong>拖拽数据文件到这里</strong><span>或点击选择文件</span>
+          <div class="file-types"><b>XLSX</b><b>CSV</b><b>TXT</b><b>JSON</b></div>
+        </label>
+      </div>
+
+      <form class="mysql-form d-none" id="mysqlSource">
+        <div class="form-grid"><label>主机<input name="host" value="127.0.0.1" required></label><label>端口<input name="port" type="number" value="3306" required></label></div>
+        <label>用户名<input name="user" autocomplete="username" required></label>
+        <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
+        <div class="form-grid"><label>数据库<input name="database" required></label><label>数据表<input name="table" required></label></div>
+        <button class="secondary-wide" type="submit"><i data-lucide="plug-zap"></i> 连接并读取字段</button>
+      </form>
+
+      <div class="file-row d-none" id="fpeFileRow">
+        <span class="file-icon"><i data-lucide="sheet"></i></span>
+        <div class="file-info"><strong id="fpeFileName"></strong><small id="fpeFileMeta"></small></div>
+        <button class="icon-btn" id="fpeClearBtn" title="移除数据源"><i data-lucide="x"></i></button>
+      </div>
+
+      <section class="rule-section d-none" id="ruleSection">
+        <div class="section-title"><h2><span class="step-number">02</span> 字段规则</h2><span id="ruleCount"></span></div>
+        <div class="rule-list" id="ruleList"></div>
+        <div class="compatibility-note"><i data-lucide="triangle-alert"></i><span>仅保格式加密保持原字符结构；可逆加密、国密级脱敏和不可逆摘要的结果会变长。</span></div>
+      </section>
+      <div class="fpe-actions d-none" id="fpeActions">
+        <label class="one-click-select">一键算法<select id="oneClickAlgorithm" aria-label="一键处理算法"><option value="ff3-1">保格式加密</option><option value="aes-128">可逆加密</option><option value="sm4">国密级脱敏</option><option value="sha-256">不可逆摘要</option><option value="mask">字符遮盖</option></select></label>
+        <button class="primary-action" id="oneClickFpeBtn"><i data-lucide="wand-sparkles"></i><span>一键处理</span></button>
+        <button class="secondary-wide" id="executeFpeBtn"><i data-lucide="sliders-horizontal"></i><span>按当前规则执行</span></button>
+      </div>
+    </aside>
+
+    <section class="results-panel">
+      <div class="empty-state" id="fpeEmptyState">
+        <div class="document-scene data-scene" aria-hidden="true"><div class="data-sheet"><span></span><span></span><span></span><span></span></div><i data-lucide="binary"></i></div>
+        <h2>等待结构化数据</h2><p>逐字段配置脱敏方式，支持一键处理、前后对比及原格式导出。</p>
+      </div>
+      <div class="processing d-none" id="fpeProcessingState">
+        <span class="spinner-border" aria-hidden="true"></span><h2 id="fpeStage">正在处理数据</h2><p id="fpeProgressText">准备数据…</p>
+        <div class="progress fpe-progress"><div class="progress-bar" id="fpeProgressBar"></div></div>
+      </div>
+      <div class="results d-none" id="fpeResults">
+        <div class="results-header"><div><span class="eyebrow">处理完成</span><h2 id="fpeResultName"></h2><p id="fpeResultMeta"></p></div><div class="actions"><a class="primary-small" id="fpeDownload"><i data-lucide="download"></i> 导出结果</a></div></div>
+        <div class="fpe-summary"><div><span>算法</span><strong id="fpeAlgorithms">—</strong></div><div><span>处理行数</span><strong id="fpeRows">0</strong></div><div><span>字段数</span><strong id="fpeFields">0</strong></div></div>
+        <nav class="tabs" aria-label="FPE 结果视图"><button class="active">脱敏前后对比</button></nav>
+        <div class="comparison-list" id="fpePreview"></div>
+        <section class="key-section"><div class="section-title"><h2>字段处理方式</h2><span>可逆密钥加密封存</span></div><div id="keyList"></div></section>
+      </div>
+    </section>
+  </main>
+
+  <main class="workspace d-none ai-workspace" id="aiWorkspace">
+    <aside class="left-panel">
+      <div class="panel-heading"><div><span class="step-number">01</span><h1>导入任务数据</h1></div><p>导入数据后，用自然语言生成字段规则、算法配置和导出方案，确认无误再执行。</p></div>
+      <div class="source-tabs" role="tablist" aria-label="AI 助手数据源"><button class="active" data-ai-source="file"><i data-lucide="sheet"></i> 文件</button><button data-ai-source="mysql"><i data-lucide="database"></i> MySQL</button></div>
+
+      <div id="aiFileSource">
+        <label class="drop-zone compact" id="aiDropZone" for="aiFileInput">
+          <input id="aiFileInput" type="file" accept=".xlsx,.csv,.txt,.json" hidden>
+          <span class="upload-visual"><i data-lucide="bot"></i></span>
+          <strong>拖拽数据文件到这里</strong><span>或点击选择文件</span>
+          <div class="file-types"><b>XLSX</b><b>CSV</b><b>TXT</b><b>JSON</b></div>
+        </label>
+      </div>
+
+      <form class="mysql-form d-none" id="aiMysqlSource">
+        <div class="form-grid"><label>主机<input name="host" value="127.0.0.1" required></label><label>端口<input name="port" type="number" value="3306" required></label></div>
+        <label>用户名<input name="user" autocomplete="username" required></label>
+        <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
+        <div class="form-grid"><label>数据库<input name="database" required></label><label>数据表<input name="table" required></label></div>
+        <button class="secondary-wide" type="submit"><i data-lucide="plug-zap"></i> 连接并读取字段</button>
+      </form>
+
+      <div class="file-row d-none" id="aiFileRow">
+        <span class="file-icon"><i data-lucide="sparkles"></i></span>
+        <div class="file-info"><strong id="aiFileName"></strong><small id="aiFileMeta"></small></div>
+        <button class="icon-btn" id="aiClearBtn" type="button" title="移除数据源"><i data-lucide="x"></i></button>
+      </div>
+
+      <section class="ai-assistant" id="aiAssistant">
+        <div class="ai-assistant-title"><span class="ai-icon"><i data-lucide="sparkles"></i></span><div><h2><span class="step-number">02</span> 描述任务要求</h2><small><span class="status-dot" aria-hidden="true"></span> 本地理解，不上传指令与数据</small></div></div>
+        <label for="aiTaskPrompt">自然语言指令</label>
+        <textarea id="aiTaskPrompt" maxlength="1000" rows="4" placeholder="导入数据后，例如：把客户表里的姓名、电话和地址脱敏，身份证保留后四位" disabled></textarea>
+        <button class="ai-generate" id="aiGenerateBtn" type="button" disabled><i data-lucide="wand-sparkles"></i><span>生成任务方案</span></button>
+      </section>
+    </aside>
+
+    <section class="results-panel">
+      <div class="empty-state" id="aiEmptyState">
+        <div class="document-scene ai-scene" aria-hidden="true"><div class="data-sheet"><span></span><span></span><span></span><span></span></div><i data-lucide="sparkles"></i></div>
+        <h2>等待 AI 创建任务</h2><p>导入数据并描述目标后，字段规则、算法配置和导出方式会在这里等待确认。</p>
+      </div>
+      <div class="processing d-none" id="aiProcessingState">
+        <span class="spinner-border" aria-hidden="true"></span><h2 id="aiStage">正在理解任务</h2><p id="aiProgressText">分析字段与脱敏要求…</p>
+        <div class="progress fpe-progress"><div class="progress-bar" id="aiProgressBar"></div></div>
+      </div>
+      <div class="results ai-plan-review d-none" id="aiPlan" aria-live="polite">
+        <div class="results-header"><div><span class="eyebrow">AI 生成方案</span><h2>执行前确认</h2><p id="aiPlanSummary"></p></div><button class="icon-btn" id="aiPlanClose" type="button" title="返回修改"><i data-lucide="x"></i></button></div>
+        <div class="section-title"><h2>字段规则与算法配置</h2><span id="aiPlanRuleCount"></span></div>
+        <div class="ai-plan-rules" id="aiPlanRules"></div>
+        <div class="ai-export-plan"><i data-lucide="file-output"></i><div><span>导出方案</span><strong id="aiExportName"></strong><small id="aiExportDetail"></small></div></div>
+        <div class="ai-plan-warnings d-none" id="aiPlanWarnings"></div>
+        <button class="primary-action ai-confirm" id="aiConfirmBtn" type="button" disabled><i data-lucide="circle-check-big"></i><span>确认并执行</span></button>
+      </div>
+      <div class="results d-none" id="aiResults">
+        <div class="results-header"><div><span class="eyebrow">AI 任务完成</span><h2 id="aiResultName"></h2><p id="aiResultMeta"></p></div><div class="actions"><a class="primary-small" id="aiDownload"><i data-lucide="download"></i> 导出结果</a></div></div>
+        <div class="fpe-summary"><div><span>算法</span><strong id="aiAlgorithms">—</strong></div><div><span>处理行数</span><strong id="aiRows">0</strong></div><div><span>字段数</span><strong id="aiFields">0</strong></div></div>
+        <nav class="tabs" aria-label="AI 任务结果"><button class="active">脱敏前后对比</button></nav>
+        <div class="comparison-list" id="aiPreview"></div>
+        <section class="key-section"><div class="section-title"><h2>已执行字段规则</h2><span>密钥由本地安全封存</span></div><div id="aiResultRules"></div></section>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="lexicon-dialog" id="lexiconDialog" aria-labelledby="lexiconTitle">
+    <div class="lexicon-header"><div><h2 id="lexiconTitle">黑白名单词库</h2><span>各功能页共用 · 自动保存在本地</span></div><button class="icon-btn" id="lexiconClose" type="button" title="关闭词库"><i data-lucide="x"></i></button></div>
+    <div class="lexicon-tabs" role="tablist" aria-label="词库类型"><button type="button" class="active" data-lexicon-kind="whitelist">白名单 <span id="whiteCount">0</span></button><button type="button" data-lexicon-kind="blacklist">黑名单 <span id="blackCount">0</span></button></div>
+    <form class="lexicon-add" id="lexiconForm"><label for="lexiconTerm">新增词条</label><div><input id="lexiconTerm" maxlength="80" placeholder="输入词语或代号" required><button type="submit"><i data-lucide="plus"></i> 添加</button></div></form>
+    <div class="lexicon-list" id="lexiconList" aria-live="polite"></div>
+    <div class="lexicon-footer"><div><button type="button" class="lexicon-link" id="lexiconTxtBtn"><i data-lucide="file-up"></i> 导入黑名单 TXT</button><button type="button" class="lexicon-link" id="lexiconRestoreBtn"><i data-lucide="folder-up"></i> 恢复配置</button></div><a class="lexicon-export" href="/api/v1/lexicon/export" download="privacy-lexicon.json"><i data-lucide="download"></i> 导出配置</a></div>
+    <input id="lexiconTxtInput" type="file" accept=".txt,text/plain" hidden><input id="lexiconJsonInput" type="file" accept=".json,application/json" hidden>
+  </dialog>
+
+  <div class="toast-wrap" id="toast" role="alert"></div>
+  <script src="/vendor/lucide-0.468.0.min.js"></script>
+  <script src="/app.js?v=ai2"></script>
+</body>
+</html>

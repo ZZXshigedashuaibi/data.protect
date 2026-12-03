@@ -1,0 +1,19 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+python-multipart>=0.0.9
+python-docx>=1.1,<2
+pdfplumber>=0.11,<1
+pymupdf>=1.24,<2
+Pillow>=10,<12
+opencv-python-headless>=4.10,<5
+ff3>=1.0.3,<2
+pycryptodome>=3.23,<4
+cryptography>=50,<51
+openpyxl>=3.1,<4
+PyMySQL>=1.1,<2
+
+# Optional AI engines. Install when OCR/NER is required:
+# paddleocr>=2.8,<3
+# paddlepaddle>=3,<4
+# transformers>=4.45,<5
+# torch>=2.4,<3
