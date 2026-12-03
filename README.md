@@ -107,7 +107,6 @@ NER 识别模型由环境变量 `NER_MODEL` 指定，默认：`shibing624/bert4n
 
 ```
 ├── app/                # FastAPI后端主程序
-├── docs/               # 文档：桌面版说明、FF3-1算法规范
 ├── dist/               # 打包产物，存放Windows便携压缩包
 ├── data/
 │   ├── jobs/           # 任务缓存、上传文件、输出结果
