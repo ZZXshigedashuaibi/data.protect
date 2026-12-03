@@ -6,7 +6,7 @@
 
 数匿云是一套**本地运行、不上传原始文档**的隐私自查与脱敏工具，面向企业文档外发、数据交付场景。支持文档隐私风险识别、风险评级、字段级脱敏，所有解析、OCR、NER 识别、加密脱敏逻辑均在本地完成，原始数据不会外发至第三方服务。
 
-支持文件类型：`DOCX`、`PDF`、`PNG`、`JPG/JPEG`、`XLSX`、`CSV`、`TXT`、`JSON`；同时支持直接对接 MySQL 数据表做字段脱敏。
+支持文件类型：DOCX、PDF、PNG、JPG/JPEG、XLSX、CSV、TXT、JSON；同时支持直接对接 MySQL 数据表做字段脱敏。
 内置脱敏算法：**FF3-1、AES-128、SM4、加盐 SHA-256、Mask 掩码脱敏**。
 
 ## 📌 核心特性
@@ -118,9 +118,3 @@ NER 识别模型由环境变量 `NER_MODEL` 指定，默认：`shibing624/bert4n
 ├── requirements-ai.txt # AI/OCR/NER完整依赖
 ├── start-server.ps1    # 后台常驻启动脚本
 └── extra_config.yaml   # 可选扩展配置
-
-更多技能
-
-技能
-
-快速
